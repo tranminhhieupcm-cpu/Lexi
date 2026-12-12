@@ -3,3 +3,7 @@
 *.bak
 lexi.json
 *.tmp
+*.daily
+*.original
+*.restore.bak
+smoke-error.txt

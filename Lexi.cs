@@ -6,7 +6,7 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using Microsoft.Win32;
-class Lexi:Form{
+partial class Lexi:Form{
  [DllImport("user32.dll")]static extern bool RegisterHotKey(IntPtr h,int id,uint mods,uint key);
  [DllImport("user32.dll")]static extern bool UnregisterHotKey(IntPtr h,int id);
  [DllImport("user32.dll")]static extern bool SetProcessDPIAware();
@@ -50,12 +50,12 @@ class Lexi:Form{
   fg=light==1?Color.FromArgb(24,40,68):Color.WhiteSmoke;muted=light==1?Color.SlateGray:Color.LightSteelBlue;blue=Color.FromArgb(14,112,96);
   BackColor=bg;ClientSize=new Size(px(710),px(height));
   L("Lexi",24,10,98,46,21,true).ForeColor=light==1?blue:Color.LightSkyBlue;
-  L(name,120,14,370,40,12,true);if(name!="Hôm nay")B("Trang chủ",548,14,138,Home);else B("Cập nhật",548,14,138,()=>CheckUpdate(true));
+  L(name,120,14,370,40,12,true);if(!name.StartsWith("Hôm nay"))B("Trang chủ",548,14,138,Home);else B("Thiết lập",548,14,138,Settings);
   ResumeLayout();CenterToScreen();
  }
  bool Save(){try{db.Save(file);return true;}catch(Exception e){MessageBox.Show("Chưa lưu được. Hãy sao lưu trước khi thoát. "+e.Message);return false;}}
  void Home(){
-  Page("Hôm nay");
+  Page("Hôm nay    /    "+DateTime.Today.ToString("dd.MM"));
   var due=db.Due();int n=0;db.days.TryGetValue(DateTime.Today.ToString("yyyy-MM-dd"),out n);
   bool fresh=db.words.Count==0,ready=due.Count>0;
   var hero=Add(new Panel(),24,72,662,180);
@@ -76,21 +76,23 @@ class Lexi:Form{
     g.DrawString("Aa",title,ink,-18,-29);g.FillRectangle(ink,-17,12,65,4);g.FillRectangle(ink,-17,24,41,4);
    }
   };
-  var cta=B(fresh?"Học thử ngay   →":ready?"Bắt đầu ôn   →":"Nhập từ GPT   →",46,193,184,()=>{if(fresh)Sample();else if(ready)Review(20);else Import("");});
+  var cta=B(fresh?"Học thử ngay   →":ready?"Bắt đầu ôn   →":"Nhập từ GPT   →",46,193,184,()=>{if(fresh)Sample();else if(ready)Review(db.Goal());else Import("");});
   cta.BackColor=Color.FromArgb(153,239,206);cta.ForeColor=hero.BackColor;cta.BringToFront();
   if(ready){
    B("5 thẻ",243,193,76,()=>Review(5)).BringToFront();
    B("Tất cả",331,193,90,()=>Review(int.MaxValue)).BringToFront();
   }
-  L("Kho từ của bạn",24,264,256,38,14,true);
-  L(db.words.Count+" mục từ    /    "+db.inbox.Count+" đang chờ    /    "+n+" lượt ôn",340,265,346,36,10).TextAlign=ContentAlignment.MiddleRight;
-  B("＋   Ghi nhanh",24,312,151,()=>Quick(""));B("Nhập GPT   "+hot[1],186,312,170,()=>Import(""),true);
-  B("Tra cứu",367,312,146,FindWords);B("Chờ xử lý",524,312,162,Inbox);
-  if(fresh)L("Đã có bài từ GPT? Sao chép khối JSON rồi nhấn Ctrl + Alt + "+hot[1]+".",24,360,662,56,11);
-  else L("Nhớ / Dễ     "+String.Join("     ",db.All().GroupBy(c=>c.kind).Select(g=>Kind(g.Key)+" "+(g.Sum(c=>c.tries)==0?"—":(100*g.Sum(c=>c.ok)/g.Sum(c=>c.tries))+"%"))),24,360,666,56,10);
-  B("Sao lưu",24,423,155,Backup);
-  B(StartOn()?"Tắt mở cùng Windows":"Mở cùng Windows",192,423,260,Toggle);
-  B("Bài mẫu · 4 thẻ",465,423,221,Sample);
+  L("Hôm nay    "+n+" / "+db.Goal()+" lượt",24,261,317,36,12,true);
+  L(db.Streak()+" ngày liên tiếp",369,261,317,36,11,true).TextAlign=ContentAlignment.MiddleRight;
+  Add(new Panel(),24,301,662,7).BackColor=soft;
+  if(n>0){var progress=Add(new Panel(),24,301,(int)(662*Math.Min(1,n/(double)db.Goal())),7);progress.BackColor=blue;progress.BringToFront();}
+  B("Ghi nhanh   Q",24,333,151,()=>Quick(""));B("Nhập GPT   "+hot[1],186,333,170,()=>Import(""),true);
+  B("Kho từ   "+db.words.Count,367,333,146,FindWords);B("Chờ xử lý   "+db.inbox.Count,524,333,162,Inbox);
+  B("Tiến độ  •  Thẻ yếu",24,390,222,Stats);
+  B("Sao lưu",256,390,170,Backup);
+  if(fresh)B("Bài mẫu · 4 thẻ",437,390,249,Sample);
+  else B("Luyện từ yêu thích",437,390,249,()=>Practice(db.words.Where(x=>x.star&&!x.archived).SelectMany(x=>x.cards).OrderBy(x=>Guid.NewGuid())));
+  L(fresh?"Sao chép khối JSON từ GPT rồi nhấn Ctrl + Alt + "+hot[1]+".":"Ôn theo lịch để cập nhật trí nhớ. Luyện thêm để giữ nguyên lịch.",24,437,660,31,10);
   L(warn==""?"Ctrl + Alt + "+String.Join("  /  ",hot.ToCharArray())+"      •      Esc để ẩn":"Phím bận "+warn+"  •  Dùng nút trên trang chủ",24,468,667,43,10).ForeColor=muted;
  }
  void Sample(){
@@ -101,7 +103,7 @@ class Lexi:Form{
    if(!Save()){db.words.Remove(w);return;}
    current=w;
   }
-  index=good=0;Draw(current.cards.ToList(),false);
+  practice=false;index=good=0;Draw(current.cards.ToList(),false);
  }
  bool StartOn(){return Registry.GetValue(@"HKEY_CURRENT_USER\"+run,"LexiVN",null)!=null;}
  void Toggle(){
@@ -115,16 +117,16 @@ class Lexi:Form{
   var b=Box(t,24,75,662,34);
   AcceptButton=B("Lưu vào danh sách chờ",24,136,662,()=>{
    var v=b.Text.Trim();if(v.Length==0)return;
-   if(!db.inbox.Contains(v))db.inbox.Add(v);Save();Hide();
+   if(!db.inbox.Contains(v))db.inbox.Add(v);if(Save())Hide();
   },true);ActiveControl=b;b.SelectAll();
  }
  void Inbox(){
   Page("Chờ xử lý");
   L("Mỗi dòng một từ. Sao chép sang GPT, rồi gõ LƯU để lấy JSON.",24,65,660,43);
   var b=Box(String.Join("\n",db.inbox),24,117,662,306);
-  Action save=()=>{db.inbox=b.Lines.Select(x=>x.Trim()).Where(x=>x!="").Distinct().ToList();Save();};
-  B("Lưu chỉnh sửa",24,447,290,()=>{save();Home();});
-  B("Lưu và sao chép cho GPT",332,447,354,()=>{save();if(db.inbox.Count>0)Clipboard.SetText(String.Join("\r\n",db.inbox.Take(5)));Hide();},true);
+  Func<bool> save=()=>{db.inbox=b.Lines.Select(x=>x.Trim()).Where(x=>x!="").Distinct().ToList();return Save();};
+  B("Lưu chỉnh sửa",24,447,290,()=>{if(save())Home();});
+  B("Lưu và sao chép cho GPT",332,447,354,()=>{if(!save())return;if(db.inbox.Count>0)Clipboard.SetText(String.Join("\r\n",db.inbox.Take(5)));Hide();},true);
   L("Sao chép tối đa 5 dòng đầu. Xóa các dòng đã xử lý rồi lưu.",24,488,665,28,9);
  }
  void Import(string t){
@@ -137,41 +139,42 @@ class Lexi:Form{
    try{n=db.Import(b.Text);}
    catch(Exception ex){MessageBox.Show("Không đọc được bài. "+ex.GetType().Name+" — "+ex.GetBaseException().Message);return;}
    if(!Save()){db.words.RemoveRange(db.words.Count-n,n);return;}
-   MessageBox.Show(n>0?"Đã lưu "+n+" mục mới.":"Bài này đã có trong kho.");Home();
+   var matched=db.inbox.Where(v=>db.words.Any(w=>w.term.Equals(v.Trim(),StringComparison.OrdinalIgnoreCase))).ToList();
+   if(matched.Count>0&&MessageBox.Show("Dọn "+matched.Count+" dòng trùng từ đã có trong kho khỏi danh sách chờ?","Đã lưu",MessageBoxButtons.YesNo)==DialogResult.Yes){db.inbox.RemoveAll(x=>matched.Contains(x));Save();}
+   if(n==0)MessageBox.Show("Bài này đã có trong kho.");
+   Home();
   },true);
- }
- void FindWords(){
-  Page("Kho từ   /   Tìm từ hoặc nghĩa");
-  var b=Box("",24,75,662,34);
-  var l=Add(new ListBox{BorderStyle=BorderStyle.None,HorizontalScrollbar=true},24,132,216,350);
-  l.BackColor=soft;var detail=Box("",254,132,432,350,true);
-  l.SelectedIndexChanged+=(o,e)=>{var w=l.SelectedItem as Word;detail.Text=w==null?"":w.Detail().Replace("\n","\r\n");detail.Select(0,0);detail.ScrollToCaret();};
-  Action filter=()=>{l.Items.Clear();detail.Clear();foreach(var w in db.words)if(w.Detail().IndexOf(b.Text,StringComparison.OrdinalIgnoreCase)>=0)l.Items.Add(w);if(l.Items.Count>0)l.SelectedIndex=0;};
-  b.TextChanged+=(o,e)=>filter();filter();ActiveControl=b;
  }
  string Kind(string k){return new Dictionary<string,string>{{"speak","Nói"},{"nvv","NVV"},{"grammar","Ngữ pháp"},{"family","Họ từ"},{"gap","Điền từ"}}[k];}
  void Review(int limit){
-  var list=db.Due().Take(limit).ToList();
+  practice=false;var list=db.Due().Take(limit).ToList();
   if(list.Count==0){Home();return;}index=good=0;Draw(list,false);
  }
  void Draw(List<Card> list,bool answer){
-  var c=list[index];Page(Kind(c.kind)+"     /     "+(index+1)+" trên "+list.Count);
+  var c=list[index];Page((practice?"Luyện   /   ":"")+Kind(c.kind)+"     /     "+(index+1)+" trên "+list.Count);
   deck=list;shown=answer;
   Add(new Panel{ },24,72,662,5).BackColor=soft;
   if(index>0){var bar=Add(new Panel(),24,72,662*index/list.Count,5);bar.BackColor=blue;bar.BringToFront();}
-  L("Hãy nói thành tiếng trước khi xem đáp án.",24,88,662,35,11,true);
+  var w=db.words.First(x=>x.cards.Contains(c));
+  L(w.lang.ToUpper()+"   /   "+(answer?"So sánh với câu trả lời của bạn":"Thử nói trước khi lật thẻ"),24,88,441,35,11,true);
+  if(answer){B("Nghe từ",475,84,98,()=>Speak(w,w.term));B("Nghe câu",580,84,106,()=>Speak(w,w.example));}
   Box(c.front,24,134,662,145,true);
   if(!answer)B("Hiện đáp án     ·     Space",24,439,662,()=>Draw(list,true),true);
   else{
    Box(c.back,24,295,662,121,true);
-   for(int i=1;i<=4;i++){int r=i;B(i+"   "+new[]{"Quên","Khó","Nhớ","Dễ"}[i-1],24+168*(i-1),439,158,()=>Rate(r),i==3);}
+   for(int i=1;i<=4;i++){int r=i;B(i+"  "+new[]{"Quên","Khó","Nhớ","Dễ"}[i-1]+(practice?"":" · "+c.Forecast(i,DateTime.UtcNow.Ticks)),24+168*(i-1),439,158,()=>Rate(r),i==3);}
   }
  }
  void Rate(int r){
-  deck[index].Rate(r,DateTime.UtcNow.Ticks);if(r>=3)good++;
-  string day=DateTime.Today.ToString("yyyy-MM-dd");if(!db.days.ContainsKey(day))db.days[day]=0;db.days[day]++;Save();
+  if(!practice){
+   var old=deck[index];var next=old.Copy();next.Rate(r,DateTime.UtcNow.Ticks);
+   var owner=db.words.First(w=>w.cards.Contains(old));int slot=Array.IndexOf(owner.cards,old);owner.cards[slot]=next;
+   string day=DateTime.Today.ToString("yyyy-MM-dd");int n=db.Count(DateTime.Today);db.days[day]=n+1;
+   if(!Save()){owner.cards[slot]=old;db.days[day]=n;return;}
+  }
+  if(r>=3)good++;
   if(++index<deck.Count)Draw(deck,false);
-  else{Page("Kết thúc lượt ôn",280);L("Bạn đã ôn "+index+" thẻ",24,78,660,54,22,true);L(good+" thẻ được đánh giá Nhớ hoặc Dễ. Thẻ Quên đến hạn lại sau 5 phút.",24,133,660,50);B("Hoàn tất",24,206,662,Home,true);}
+  else{Page("Kết thúc lượt ôn",280);L("Bạn đã ôn "+index+" thẻ",24,78,660,54,22,true);L(good+" thẻ được đánh giá Nhớ hoặc Dễ. "+(practice?"Lịch ôn giữ nguyên.":"Thẻ Quên đến hạn lại sau 5 phút."),24,133,660,50);B("Hoàn tất",24,206,662,Home,true);}
  }
  protected override bool ProcessCmdKey(ref Message m,Keys k){
   if(k==Keys.Escape){Hide();return true;}
@@ -204,7 +207,7 @@ class Lexi:Form{
   timer.Start();
  }
  void Open(int i){
-  if(i==0){CaptureSelection();return;}else if(i==1)Import(Clipboard.GetText());else if(i==2)Review(20);else if(i==3)FindWords();else Home();
+  if(i==0){CaptureSelection();return;}else if(i==1)Import(Clipboard.GetText());else if(i==2)Review(db.Goal());else if(i==3)FindWords();else Home();
   WindowState=FormWindowState.Normal;Show();Activate();SetForegroundWindow(Handle);
  }
  protected override void WndProc(ref Message m){
@@ -216,7 +219,15 @@ class Lexi:Form{
  }
  void CheckUpdate(bool manual){LexiUpdate.Check(this,file,manual,()=>{quit=true;Close();Application.ExitThread();});}
  Lexi(){
-  Directory.CreateDirectory(dir);db=Store.Load(file);
+  Directory.CreateDirectory(dir);
+  try{db=File.Exists(file)?Store.ParseBackup(File.ReadAllText(file)):new Store();}
+  catch{
+   MessageBox.Show("Không đọc được kho. Lexi sẽ giữ nguyên tệp gốc. Chọn bản sao hợp lệ để mở lại.");
+   using(var dlg=new OpenFileDialog{InitialDirectory=dir,Filter="Bản sao|*.bak;*.daily;*.json"}){
+    if(dlg.ShowDialog()!=DialogResult.OK)throw new Exception("Đã hủy khôi phục.");
+    db=Store.ParseBackup(File.ReadAllText(dlg.FileName));File.Copy(file,file+"."+DateTime.Now.Ticks+".original");db.Save(file);
+   }
+  }
   Text="Lexi "+LexiUpdate.Current+"   •   Từ vựng";FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;AutoScaleMode=AutoScaleMode.None;
   using(var g=CreateGraphics())DeviceDpiValue=g.DpiX;using(var g=CreateGraphics())scale=Math.Min(g.DpiX/96f,Math.Min((Screen.PrimaryScreen.WorkingArea.Height-55)/520f,Screen.PrimaryScreen.WorkingArea.Width/720f));
   StartPosition=FormStartPosition.CenterScreen;
@@ -232,6 +243,12 @@ class Lexi:Form{
   bool first;using(var mutex=new System.Threading.Mutex(true,"Local\\LexiVN1",out first)){
    if(!first&&args.Contains("--restart")){try{first=mutex.WaitOne(10000);}catch(System.Threading.AbandonedMutexException){first=true;}}
    if(!first){MessageBox.Show("Lexi đang chạy. Nhấn Ctrl + Alt + D để mở.");return;}
+   if(args.Contains("--smoke")){Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+    dir=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));file=Path.Combine(dir,"lexi.json");
+    try{Application.EnableVisualStyles();using(var app=new Lexi()){
+      app.Show();app.Sample();app.Draw(app.deck,true);app.Rate(3);app.Home();app.Stats();app.FindWords();app.Edit(app.db.words[0]);app.Settings();app.Inbox();app.Import("");app.Quick("");app.quit=true;app.Close();
+    }}catch(Exception e){File.WriteAllText("smoke-error.txt",e.ToString());Environment.ExitCode=1;}return;
+   }
    try{SetProcessDPIAware();Application.EnableVisualStyles();Application.ThreadException+=(o,e)=>MessageBox.Show(e.Exception.Message);
     var app=new Lexi();if(!args.Contains("--tray"))app.Show();var timer=new Timer{Interval=15000};timer.Tick+=(o,e)=>{timer.Interval=86400000;app.CheckUpdate(false);};timer.Start();Application.Run();
    }catch(Exception e){MessageBox.Show("Lexi chưa mở được. "+e.Message);}
