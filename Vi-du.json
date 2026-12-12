@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "lang": "de",
+      "term": "berücksichtigen",
+      "pos": "Verb",
+      "meaning": "tính đến một yếu tố khi quyết định",
+      "grammar": "er berücksichtigt · berücksichtigte · hat berücksichtigt | jemanden/etwas (Akk.) berücksichtigen",
+      "family": [
+        "die Berücksichtigung · sự xem xét (thường dùng số ít)",
+        "die Rücksicht · sự để ý đến người khác",
+        "rücksichtsvoll · chu đáo"
+      ],
+      "compounds": [],
+      "related": [
+        "beachten · chú ý, tuân thủ",
+        "etwas in Betracht ziehen · cân nhắc một phương án (erwägen)"
+      ],
+      "chunks": [
+        "die Kosten berücksichtigen · tính đến chi phí",
+        "die Bedürfnisse der Gäste berücksichtigen · tính đến nhu cầu của khách",
+        "unter Berücksichtigung + Genitiv · có tính đến"
+      ],
+      "nvv": [
+        "Berücksichtigung finden · được xem xét (berücksichtigt werden), trang trọng"
+      ],
+      "example": "Das werde ich bei der Planung berücksichtigen.",
+      "translation": "Tôi sẽ tính đến điều đó khi lên kế hoạch.",
+      "focus": "Das werde ich berücksichtigen.",
+      "cards": [
+        {
+          "kind": "speak",
+          "front": "Bạn nhận góp ý của bếp trưởng. Hãy dùng Futur I để nói “Tôi sẽ tính đến điều đó.”",
+          "back": "Das werde ich berücksichtigen."
+        },
+        {
+          "kind": "gap",
+          "front": "Bei der Planung müssen wir die Kosten ___. (tính đến)",
+          "back": "berücksichtigen"
+        },
+        {
+          "kind": "family",
+          "front": "Danh từ phái sinh từ berücksichtigen mang nghĩa sự xem xét, kèm mạo từ?",
+          "back": "die Berücksichtigung"
+        },
+        {
+          "kind": "nvv",
+          "front": "Dùng cấu trúc danh từ – động từ để viết lại câu sau. Die Wünsche der Mitarbeiter werden berücksichtigt.",
+          "back": "Die Wünsche der Mitarbeiter finden Berücksichtigung."
+        }
+      ]
+    }
+  ]
+}

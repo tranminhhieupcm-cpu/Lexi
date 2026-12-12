@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "lang": "de",
+      "term": "sich entscheiden",
+      "pos": "Verb",
+      "meaning": "quyết định, lựa chọn",
+      "grammar": "entscheidet sich · entschied sich · hat sich entschieden | sich für/gegen + Akk. entscheiden",
+      "family": [
+        "die Entscheidung (die Entscheidungen) · danh từ · quyết định",
+        "entscheidend · tính từ · mang tính quyết định"
+      ],
+      "compounds": [
+        "die Entscheidungsfreiheit (thường dùng số ít) · quyền tự quyết"
+      ],
+      "related": [
+        "sich entschließen · đi đến quyết định"
+      ],
+      "chunks": [
+        "sich für eine Ausbildung entscheiden · chọn học nghề",
+        "sich gegen ein Angebot entscheiden · quyết định từ chối một đề nghị",
+        "sich dazu entscheiden, etwas zu tun · quyết định làm gì"
+      ],
+      "nvv": [
+        "eine Entscheidung treffen · đưa ra quyết định (sich entscheiden)"
+      ],
+      "example": "Ich habe mich für eine Ausbildung als Koch entschieden.",
+      "translation": "Tôi đã chọn học nghề đầu bếp.",
+      "focus": "eine Entscheidung treffen",
+      "cards": [
+        {
+          "kind": "speak",
+          "front": "Nói ở thì Perfekt với sich entscheiden. Tôi đã chọn học nghề đầu bếp.",
+          "back": "Ich habe mich für eine Ausbildung als Koch entschieden."
+        },
+        {
+          "kind": "nvv",
+          "front": "Điền động từ bắt đầu bằng t. Wir müssen heute eine Entscheidung ___.",
+          "back": "treffen"
+        },
+        {
+          "kind": "family",
+          "front": "Danh từ chỉ một quyết định từ entscheiden, kèm mạo từ và số nhiều?",
+          "back": "die Entscheidung · die Entscheidungen"
+        },
+        {
+          "kind": "grammar",
+          "front": "Chia sich entscheiden ở Präteritum với er.",
+          "back": "Er entschied sich."
+        }
+      ]
+    },
+    {
+      "lang": "de",
+      "term": "in Anspruch nehmen",
+      "pos": "Nomen-Verb-Verbindung",
+      "meaning": "sử dụng dịch vụ hoặc sự hỗ trợ",
+      "grammar": "etwas (Akk.) in Anspruch nehmen · nimmt … in Anspruch · nahm … in Anspruch · hat … in Anspruch genommen",
+      "family": [],
+      "compounds": [],
+      "related": [],
+      "chunks": [
+        "Hilfe in Anspruch nehmen · nhờ đến sự giúp đỡ",
+        "eine Beratung in Anspruch nehmen · sử dụng dịch vụ tư vấn"
+      ],
+      "nvv": [
+        "etwas in Anspruch nehmen · sử dụng (nutzen)"
+      ],
+      "example": "Kann ich die Beratung kostenlos in Anspruch nehmen?",
+      "translation": "Tôi có thể sử dụng dịch vụ tư vấn miễn phí không?",
+      "focus": "Hilfe in Anspruch nehmen",
+      "cards": [
+        {
+          "kind": "nvv",
+          "front": "Điền hai từ còn thiếu với nghĩa nhờ đến sự giúp đỡ. Ich möchte Hilfe ___ ___ nehmen.",
+          "back": "in Anspruch"
+        },
+        {
+          "kind": "speak",
+          "front": "Hỏi xem bạn có thể sử dụng dịch vụ tư vấn miễn phí không. Dùng cụm có Anspruch.",
+          "back": "Kann ich die Beratung kostenlos in Anspruch nehmen?"
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "term": "chop",
+      "pos": "verb",
+      "meaning": "thái, chặt thành miếng",
+      "grammar": "/tʃɑp/ · chopped · chopped · chopping",
+      "family": [],
+      "compounds": [
+        "chopping board · danh từ · thớt (Anh Anh)"
+      ],
+      "related": [
+        "mince · băm thật nhỏ"
+      ],
+      "chunks": [
+        "finely chop the onions · thái hành tây thật nhỏ",
+        "roughly chop the tomatoes · thái sơ cà chua thành miếng to"
+      ],
+      "nvv": [],
+      "example": "Could you finely chop the onions?",
+      "translation": "Bạn thái hành tây thật nhỏ giúp mình được không?",
+      "focus": "finely chop the onions",
+      "cards": [
+        {
+          "kind": "speak",
+          "front": "Nhờ đồng nghiệp thái hành tây thật nhỏ. Bắt đầu bằng Could you và dùng chop.",
+          "back": "Could you finely chop the onions?"
+        },
+        {
+          "kind": "grammar",
+          "front": "Yesterday I ___ the tomatoes. Dùng chop ở quá khứ.",
+          "back": "chopped"
+        }
+      ]
+    }
+  ]
+}
